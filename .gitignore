@@ -27,3 +27,4 @@ Desktop.ini
 # Environment-specific config (users should copy from application.properties template)
 config.properties
 local.properties
+dependency-reduced-pom.xml

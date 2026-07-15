@@ -3,9 +3,11 @@ package com.eformconverter.config;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +39,10 @@ public class AppConfig {
             }
             props.load(in);
         }
+        return new AppConfig(props);
+    }
+
+    public static AppConfig fromProperties(Properties props) {
         return new AppConfig(props);
     }
 
@@ -194,6 +200,34 @@ public class AppConfig {
 
     public Path getWcmConfigPath() {
         return Paths.get(getBasePath(), getConfigFolder(), getWcmConfigFile());
+    }
+
+    // --- Persistence ---
+
+    public void save(Path path) throws IOException {
+        Files.createDirectories(path.getParent());
+        try (OutputStream out = Files.newOutputStream(path)) {
+            props.store(out, "eForms Converter Configuration - " + LocalDateTime.now());
+        }
+    }
+
+    public Properties toProperties() {
+        Properties copy = new Properties();
+        copy.putAll(props);
+        return copy;
+    }
+
+    public void setProperty(String key, String value) {
+        props.setProperty(key, value);
+        if (key.startsWith("object.store.guid.")) {
+            // Rebuild the object store map when an entry changes
+            java.lang.reflect.Field f;
+            try {
+                f = AppConfig.class.getDeclaredField("objectStoreGuids");
+                f.setAccessible(true);
+                f.set(this, buildObjectStoreMap(props));
+            } catch (Exception ignored) {}
+        }
     }
 
     // --- Helpers ---
