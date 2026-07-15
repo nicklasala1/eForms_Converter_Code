@@ -213,7 +213,7 @@ public class Converter {
         }
     }
 
-    private int readCheckpoint(Path checkpointPath) {
+    int readCheckpoint(Path checkpointPath) {
         try (BufferedReader reader = new BufferedReader(new FileReader(checkpointPath.toFile()))) {
             String line = reader.readLine();
             if (line != null && !line.isEmpty()) {
@@ -225,7 +225,7 @@ public class Converter {
         return 0;
     }
 
-    private void writeCheckpoint(Path checkpointPath, int index) {
+    void writeCheckpoint(Path checkpointPath, int index) {
         try {
             Files.createDirectories(checkpointPath.getParent());
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(checkpointPath.toFile()))) {
