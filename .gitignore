@@ -1,0 +1,29 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Maven wrapper (if added later)
+.mvn/wrapper/maven-wrapper.jar
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Compiled class files
+*.class
+
+# Package files
+*.jar
+*.war
+
+# Log files
+*.log
+
+# Environment-specific config (users should copy from application.properties template)
+config.properties
+local.properties
