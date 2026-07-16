@@ -37,10 +37,24 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
+/**
+ * Main orchestrator for eForms-to-PDF conversion.
+ *
+ * High-level flow:
+ * 1. Authenticate to FileNet CE and initialize the eForms integration platform.
+ * 2. Query source documents from the database to obtain form GUIDs.
+ * 3. For each form GUID, create a Form object via the eForms API, then render it to PDF.
+ * 4. Track progress via a checkpoint file so runs can resume after interruption.
+ * 5. Report results (success/failure per form) back to the caller or UI listener.
+ */
 public class Converter {
 
     private static final Logger logger = Logger.getLogger(Converter.class.getName());
 
+    /**
+     * CLI entry point. Expects a single argument: the path to application.properties.
+     * Loads configuration, runs the full batch conversion, and prints a summary.
+     */
     public static void main(String[] args) {
         if (args.length < 1) {
             System.out.println("Usage: java -jar eform-converter-core.jar <config-file>");
@@ -60,10 +74,24 @@ public class Converter {
         }
     }
 
+    /** Runs the full batch conversion with no UI callbacks (headless/CLI mode). */
     public RunReport run(AppConfig config) {
         return run(config, new NoOpListener(), new NoOpControl());
     }
 
+    /**
+     * Runs the full batch conversion pipeline:
+     *   1. Connects to FileNet CE and authenticates the user subject.
+     *   2. Initializes the eForms integration platform and WCM session.
+     *   3. Queries source documents from the configured database to build a list of form GUIDs.
+     *   4. Iterates over each form (resuming from the last checkpoint if one exists):
+     *      a. Creates a Form object from the GUID via FormCreator.
+     *      b. Renders the form to PDF via PdfRenderer.
+     *      c. Writes the checkpoint index so progress survives crashes.
+     *   5. Reports per-form results to the listener and returns an aggregate RunReport.
+     *
+     * Supports pause/cancel via the ConversionControl interface (used by the desktop UI).
+     */
     public RunReport run(AppConfig config, ConversionListener listener, ConversionControl control) {
         Path checkpointPath = config.getCheckpointPath();
         int startIndex = readCheckpoint(checkpointPath);
@@ -169,6 +197,13 @@ public class Converter {
         return report;
     }
 
+    /**
+     * Converts a single form to PDF (used by the UI's "test single form" feature).
+     * Performs the same FileNet/eForms initialization as the batch run, but processes
+     * only the provided formData entry and returns its result directly.
+     *
+     * @param formData array: [0]=docId, [1]=versionId, [2]=formGuid, [3]=fileName, [4]=objectStore
+     */
     public FormResult runSingle(AppConfig config, String[] formData) {
         Connection conn = Factory.Connection.getConnection(config.getFileNetCeUri());
         Subject subject = UserContext.createSubject(conn, config.getUsername(), config.getPassword(), null);
@@ -213,6 +248,7 @@ public class Converter {
         }
     }
 
+    /** Reads the last successfully processed index from the checkpoint file (0 if none exists). */
     int readCheckpoint(Path checkpointPath) {
         try (BufferedReader reader = new BufferedReader(new FileReader(checkpointPath.toFile()))) {
             String line = reader.readLine();
@@ -225,6 +261,7 @@ public class Converter {
         return 0;
     }
 
+    /** Persists the current form index to disk so the batch can resume after a crash or restart. */
     void writeCheckpoint(Path checkpointPath, int index) {
         try {
             Files.createDirectories(checkpointPath.getParent());
