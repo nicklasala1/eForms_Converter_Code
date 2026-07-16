@@ -5,7 +5,7 @@ A Java-based tool that bulk-converts IBM FileNet eForms into PDF files using TRA
 ## Repository
 
 ```bash
-git clone https://github.com/Perficient/eForms-Converter-Code.git
+git clone https://github.com/nicklasala1/eForms_Converter_Code.git
 ```
 
 ## Overview
@@ -51,6 +51,21 @@ eform-converter-parent/
 - **Checkpoint/resume** -- After each successful form conversion the index is written to a checkpoint file. If the process crashes or is stopped, it picks up where it left off.
 - **Listener/Control pattern** -- The core engine accepts `ConversionListener` (progress callbacks) and `ConversionControl` (pause/cancel) interfaces, allowing it to be driven by the CLI or the desktop UI without code changes.
 - **Profile management** -- The UI supports multiple configuration profiles, making it easy to switch between environments (dev, staging, production object stores).
+
+## Archive (Original Version)
+
+The `archive/` directory contains the original version of the application before it was restructured with AI assistance. This code represents the initial working prototype that was developed manually:
+
+```
+archive/
+├── Converter/              # Original converter + context setup
+├── Eform_To_PDF_Converter/ # Original app entry point and config
+├── Renderer/               # Original PDF rendering logic
+├── SourceDocumentCollection/  # Original DB query + SQLite parsing
+└── com/Eform_To_PDF_Converter/FormCreation/  # Original form creation
+```
+
+The archive is preserved for reference so reviewers can compare the before-and-after of the AI-assisted refactoring -- demonstrating how the project evolved from a single-package prototype into a structured, testable, multi-module application with a desktop UI.
 
 ## How It Works
 
